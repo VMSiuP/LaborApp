@@ -1,0 +1,49 @@
+{
+  "id": "/LaborApp/",
+  "name": "LaborApp — Beneficios Laborales Perú",
+  "short_name": "LaborApp",
+  "description": "Calculadora integral de beneficios laborales en Perú: CTS, gratificaciones, vacaciones, horas extras, indemnización, utilidades y liquidación. DL 728, Ley 27735, DL 713, DL 892.",
+  "start_url": "./index.html",
+  "scope": "/LaborApp/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#6B0000",
+  "theme_color": "#8B0000",
+  "orientation": "portrait-primary",
+  "lang": "es-PE",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-laborapp.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "CTS Semestral",
+      "short_name": "CTS",
+      "description": "Calcular CTS semestral o trunca",
+      "url": "./index.html?modulo=cts",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Liquidación Total",
+      "short_name": "Liquidación",
+      "description": "Calcular liquidación total al cese",
+      "url": "./index.html?modulo=liquidacion",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Indemnización por Despido",
+      "short_name": "Indemnización",
+      "description": "Calcular indemnización por despido arbitrario",
+      "url": "./index.html?modulo=indemnizacion",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  }
+}

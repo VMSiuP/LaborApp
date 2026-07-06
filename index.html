@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8B0000">
+  <meta name="description" content="Calculadora integral de beneficios laborales en Perú — DL 728, Ley 27735, DL 713, DL 892">
+  <title>LaborApp — Beneficios Laborales Perú</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <style>
+    :root {
+      --rojo: #8B0000;
+      --rojo-oscuro: #6B0000;
+      --rojo-suave: #a01010;
+      --dorado: #C8A84B;
+      --dorado-suave: #DFC070;
+      --crema: #FDF8F0;
+      --gris-fondo: #F5F3EE;
+      --gris-card: #FFFFFF;
+      --gris-borde: #E0D8CC;
+      --gris-texto: #444;
+      --gris-claro: #888;
+      --negro: #1A1008;
+      --verde: #1a6b2a;
+      --radio: 10px;
+      --sombra: 0 2px 12px rgba(139,0,0,0.08);
+      --sombra-card: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--gris-fondo);
+      color: var(--negro);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── CABECERA ── */
+    header {
+      background: linear-gradient(135deg, var(--rojo-oscuro) 0%, var(--rojo) 100%);
+      color: white;
+      padding: 16px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo-marca { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; color: white; line-height: 1; }
+    .logo-marca span { color: var(--dorado); }
+    .subtitulo-app { font-size: 0.7rem; color: rgba(255,255,255,0.75); letter-spacing: 0.3px; margin-top: 2px; }
+    .ley-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(200,168,75,0.5);
+      color: var(--dorado-suave);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    /* ── MENÚ ── */
+    #menu-principal { padding: 18px 16px 10px; max-width: 760px; margin: 0 auto; width: 100%; }
+    .seccion-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--gris-claro); margin: 14px 0 8px;
+    }
+    .grid-modulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+    .modulo-btn {
+      background: var(--gris-card); border: 1.5px solid var(--gris-borde);
+      border-radius: var(--radio); padding: 14px 12px 12px; cursor: pointer;
+      text-align: left; transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      display: flex; flex-direction: column; gap: 6px; box-shadow: var(--sombra-card);
+    }
+    .modulo-btn:hover { border-color: var(--rojo); box-shadow: var(--sombra); transform: translateY(-1px); }
+    .modulo-btn:active { transform: translateY(0); }
+    .modulo-icono { font-size: 1.5rem; }
+    .modulo-nombre { font-size: 0.78rem; font-weight: 700; color: var(--rojo); line-height: 1.2; }
+    .modulo-art { font-size: 0.63rem; color: var(--gris-claro); margin-top: 2px; }
+
+    /* ── PANEL ── */
+    #panel-calc { display: none; flex-direction: column; max-width: 760px; margin: 0 auto; width: 100%; padding: 12px 16px 30px; }
+    #panel-calc.activo { display: flex; }
+
+    .btn-volver { background: none; border: none; color: var(--rojo); font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 8px 0 4px; display: flex; align-items: center; gap: 5px; }
+    .btn-volver:hover { color: var(--rojo-oscuro); }
+    .calc-titulo { font-size: 1.1rem; font-weight: 800; color: var(--negro); margin: 8px 0 2px; }
+    .calc-norma { font-size: 0.7rem; color: var(--gris-claro); margin-bottom: 14px; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--gris-texto); margin-bottom: 5px; }
+    label .hint { font-weight: 400; color: var(--gris-claro); font-size: 0.68rem; }
+    input[type="number"], input[type="date"], select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--gris-borde);
+      border-radius: 8px; font-size: 0.9rem; color: var(--negro); background: white;
+      transition: border-color 0.15s; -webkit-appearance: none; appearance: none;
+    }
+    input[type="number"]:focus, input[type="date"]:focus, select:focus { outline: none; border-color: var(--rojo); }
+    select { cursor: pointer; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    /* ── CHIPS ── */
+    .chips-grupo { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip-radio { display: none; }
+    .chip-label {
+      display: inline-block; padding: 6px 12px; border-radius: 20px;
+      border: 1.5px solid var(--gris-borde); font-size: 0.75rem; font-weight: 600;
+      color: var(--gris-texto); cursor: pointer; transition: all 0.15s; background: white;
+    }
+    .chip-radio:checked + .chip-label { background: var(--rojo); border-color: var(--rojo); color: white; }
+
+    /* ── SEPARADORES ── */
+    .form-separator { border: none; border-top: 1px dashed var(--gris-borde); margin: 16px 0 14px; }
+    .form-seccion-titulo { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dorado); margin-bottom: 12px; }
+
+    /* ── BOTÓN ── */
+    .btn-calcular {
+      width: 100%; padding: 13px; background: var(--rojo); color: white;
+      border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; letter-spacing: 0.3px; margin-top: 4px; transition: background 0.15s;
+    }
+    .btn-calcular:hover { background: var(--rojo-oscuro); }
+
+    /* ── RESULTADO ── */
+    .resultado-box { margin-top: 16px; border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); display: none; }
+    .resultado-box.visible { display: block; }
+    .resultado-header { background: linear-gradient(135deg, var(--rojo-oscuro), var(--rojo-suave)); color: white; padding: 12px 16px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .resultado-cuerpo { background: white; padding: 16px; }
+    .resultado-principal { font-size: 1.8rem; font-weight: 800; color: var(--rojo); line-height: 1; margin-bottom: 4px; }
+    .resultado-label { font-size: 0.72rem; color: var(--gris-claro); margin-bottom: 14px; }
+    .detalle-lista { border-top: 1px solid var(--gris-borde); padding-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+    .detalle-item { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; }
+    .detalle-item .dk { color: var(--gris-claro); }
+    .detalle-item .dv { font-weight: 600; color: var(--negro); }
+    .detalle-item .dv.destaca { color: var(--rojo); font-size: 0.88rem; }
+    .detalle-item .dv.positivo { color: var(--verde); }
+    .detalle-item .dv.negativo { color: #c0392b; }
+
+    /* ── BARRA ── */
+    .barra-wrap { background: #eee; border-radius: 4px; height: 8px; overflow: hidden; margin: 4px 0 2px; }
+    .barra-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+    .barra-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--gris-claro); }
+
+    /* ── ALERTAS ── */
+    .alerta-box { background: #FFF8E1; border: 1px solid #F5C518; border-radius: 7px; padding: 10px 12px; font-size: 0.73rem; color: #5A4400; margin-top: 12px; line-height: 1.5; }
+    .alerta-box.verde { background: #E8F5E9; border-color: #4CAF50; color: #1B5E20; }
+    .alerta-box.roja { background: #FFEBEE; border-color: #F44336; color: #7B1515; }
+
+    /* ── TABLA ── */
+    .tabla-resultado { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 12px; }
+    .tabla-resultado th { background: var(--gris-fondo); padding: 7px 10px; text-align: left; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px; color: var(--gris-claro); border-bottom: 1px solid var(--gris-borde); }
+    .tabla-resultado td { padding: 8px 10px; border-bottom: 1px solid var(--gris-borde); color: var(--negro); }
+    .tabla-resultado tr:last-child td { border-bottom: none; }
+    .tabla-resultado td.resalta { font-weight: 700; color: var(--rojo); }
+    .tabla-resultado td.neg { color: #c0392b; font-weight: 600; }
+    .tabla-resultado td.pos { color: var(--verde); font-weight: 600; }
+
+    /* ── TOTAL BLOCK ── */
+    .total-block { background: var(--gris-fondo); border-radius: 8px; padding: 14px 16px; margin-top: 14px; }
+    .total-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; padding: 4px 0; }
+    .total-row.main { border-top: 1.5px solid var(--gris-borde); margin-top: 6px; padding-top: 10px; font-size: 1rem; font-weight: 800; color: var(--rojo); }
+
+    /* ── EXPORTAR ── */
+    .export-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .btn-export { flex: 1; padding: 7px; background: var(--gris-fondo); border: 1.5px solid var(--gris-borde); border-radius: 7px; font-size: 0.72rem; font-weight: 600; cursor: pointer; color: var(--gris-texto); transition: border-color 0.15s; }
+    .btn-export:hover { border-color: var(--rojo); color: var(--rojo); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--rojo-oscuro); color: rgba(255,255,255,0.6); text-align: center; padding: 14px 20px; font-size: 0.65rem; margin-top: auto; }
+    footer strong { color: var(--dorado); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 480px) {
+      .grid-modulos { grid-template-columns: 1fr 1fr; }
+      .row-2 { grid-template-columns: 1fr; }
+      .row-3 { grid-template-columns: 1fr 1fr; }
+      .resultado-principal { font-size: 1.5rem; }
+    }
+
+    #easter { display: none; font-size: 0.6rem; color: transparent; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo-marca">Labor<span>App</span></div>
+    <div class="subtitulo-app">Beneficios Laborales Perú</div>
+  </div>
+  <div class="ley-badge">DL 728 · Ley 27735 · DL 713 · DL 892</div>
+</header>
+
+<!-- ══ MENÚ ══ -->
+<div id="menu-principal">
+
+  <div class="seccion-label">💼 Beneficios Periódicos</div>
+  <div class="grid-modulos">
+    <button class="modulo-btn" onclick="abrirModulo('cts')">
+      <span class="modulo-icono">🏦</span>
+      <span class="modulo-nombre">CTS Semestral / Trunca</span>
+      <span class="modulo-art">DS 001-97-TR</span>
+    </button>
+    <button class="modulo-btn" onclick="abrirModulo('gratificacion')">
+      <span class="modulo-icono">🎁</span>
+      <span class="modulo-nombre">Gratificación Legal / Trunca</span>
+      <span class="modulo-art">Ley 27735</span>
+    </button>
+    <button class="modulo-btn" onclick="abrirModulo('asignacion')">
+      <span class="modulo-icono">👨‍👩‍👧</span>
+      <span class="modulo-nombre">Asignación Familiar</span>
+      <span class="modulo-art">Ley 25129</span>
+    </button>
+    <button class="modulo-btn" onclick="abrirModulo('utilidades')">
+      <span class="modulo-icono">📈</span>
+      <span class="modulo-nombre">Utilidades</span>
+      <span class="modulo-art">DL 892</span>
+    </button>
+  </div>
+
+  <div class="seccion-label">🏖️ Vacaciones</div>
+  <div class="grid-modulos">
+    <button class="modulo-btn" onclick="abrirModulo('vac-truncas')">
+      <span class="modulo-icono">✂️</span>
+      <span class="modulo-nombre">Vacaciones Truncas</span>
+      <span class="modulo-art">Art. 22 DL 713</span>
+    </button>
+    <button class="modulo-btn" onclick="abrirModulo('vac-nogozadas')">
+      <span class="modulo-icono">📅</span>
+      <span class="modulo-nombre">Vacaciones No Gozadas</span>
+      <span class="modulo-art">Art. 23 DL 713</span>
+    </button>
+  </div>
+
+  <div class="seccion-label">⏱️ Jornada y Sobretiempo</div>
+  <div class="grid-modulos">
+    <button class="modulo-btn" onclick="abrirModulo('horas-extras')">
+      <span class="modulo-icono">⏰</span>
+      <span class="modulo-nombre">Horas Extras</span>
+      <span class="modulo-art">DL 854 · DS 007-2002-TR</span>
+    </button>
+  </div>
+
+  <div class="seccion-label">⚖️ Cese y Liquidación</div>
+  <div class="grid-modulos">
+    <button class="modulo-btn" onclick="abrirModulo('indemnizacion')">
+      <span class="modulo-icono">🔨</span>
+      <span class="modulo-nombre">Indemnización por Despido</span>
+      <span class="modulo-art">Art. 38 DS 003-97-TR</span>
+    </button>
+    <button class="modulo-btn" onclick="abrirModulo('liquidacion')">
+      <span class="modulo-icono">🧾</span>
+      <span class="modulo-nombre">Liquidación Total al Cese</span>
+      <span class="modulo-art">DL 728 + normas</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- ══ PANEL ══ -->
+<div id="panel-calc">
+  <button class="btn-volver" onclick="volverMenu()">← Volver al menú</button>
+  <div id="contenido-calc"></div>
+</div>
+
+<footer>
+  <strong>LaborApp</strong> · DL 728 · Ley 27735 · DL 713 · DL 892 · RMV S/ 1,130 · UIT S/ 5,500<br>
+  Herramienta de apoyo. Verifique siempre la norma vigente.
+  <span id="easter">💛 Hecho con amor por Víctor Siu · Para Cindy, Andrés y Abril</span>
+</footer>
+
+<script>
+  // ═══════════════════════════════════════════
+  //  CONSTANTES
+  // ═══════════════════════════════════════════
+  const RMV = 1130;
+  const UIT = 5500;
+  const ASIG_FAM = 113; // 10% RMV
+
+  // ═══════════════════════════════════════════
+  //  UTILIDADES
+  // ═══════════════════════════════════════════
+  function fmt(n, dec=2) {
+    if (isNaN(n)||n===null) return '—';
+    return 'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  }
+  function fmtN(n,dec=2) {
+    if (isNaN(n)||n===null) return '—';
+    return n.toLocaleString('es-PE',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  }
+  function val(id) { return parseFloat(document.getElementById(id)?.value)||0; }
+  function selVal(id) { return document.getElementById(id)?.value||''; }
+  function checkedRadio(name) { const el=document.querySelector(`input[name="${name}"]:checked`); return el?el.value:null; }
+  function mostrarResultado(html) {
+    const box=document.getElementById('resultado-dinamico');
+    if(box){box.innerHTML=html;box.classList.add('visible');}
+  }
+  function barra(pct,color) {
+    const p=Math.min(100,Math.max(0,pct));
+    const col=color||(p>=100?'var(--rojo)':p>=75?'#c87800':'var(--verde)');
+    return `<div class="barra-wrap"><div class="barra-fill" style="width:${p}%;background:${col}"></div></div>
+    <div class="barra-labels"><span>0%</span><span style="font-weight:700;color:${col}">${fmtN(p,1)}%</span><span>100%</span></div>`;
+  }
+
+  // ═══════════════════════════════════════════
+  //  NAVEGACIÓN
+  // ═══════════════════════════════════════════
+  function abrirModulo(id) {
+    document.getElementById('menu-principal').style.display='none';
+    const panel=document.getElementById('panel-calc');
+    panel.classList.add('activo');
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+    document.getElementById('contenido-calc').innerHTML=getModuloHTML(id);
+  }
+  function volverMenu() {
+    document.getElementById('menu-principal').style.display='block';
+    document.getElementById('panel-calc').classList.remove('activo');
+    document.getElementById('contenido-calc').innerHTML='';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // ═══════════════════════════════════════════
+  //  EXPORTAR CSV
+  // ═══════════════════════════════════════════
+  function exportarCSV(filas, nombre) {
+    const csv=filas.map(r=>r.join(',')).join('\n');
+    const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=nombre+'.csv';
+    a.click();
+  }
+
+  // ═══════════════════════════════════════════
+  //  MÓDULOS HTML
+  // ═══════════════════════════════════════════
+  function getModuloHTML(id) {
+    const modulos = {
+
+      // ── 1. CTS ──
+      'cts': `
+        <h2 class="calc-titulo">🏦 CTS Semestral / Trunca</h2>
+        <p class="calc-norma">DS 001-97-TR (TUO Ley de CTS)</p>
+        <div class="form-group">
+          <label>Régimen laboral</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="reg_cts" id="cts_gen" value="general" checked>
+            <label class="chip-label" for="cts_gen">Régimen General</label>
+            <input type="radio" class="chip-radio" name="reg_cts" id="cts_peq" value="pequena">
+            <label class="chip-label" for="cts_peq">Pequeña empresa</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Período de cálculo</label>
+          <select id="cts_periodo">
+            <option value="may-oct">Mayo (sem. nov 2024 – abr 2025)</option>
+            <option value="nov-abr">Noviembre (sem. may 2025 – oct 2025)</option>
+            <option value="trunca">CTS Trunca al cese</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha de ingreso <span class="hint">(para CTS trunca)</span></label>
+          <input type="date" id="cts_ingreso">
+        </div>
+        <div class="form-group">
+          <label>Fecha de cese o corte <span class="hint">(dejar en blanco para semestre completo)</span></label>
+          <input type="date" id="cts_cese">
+        </div>
+        <hr class="form-separator">
+        <div class="form-seccion-titulo">Remuneración computable</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Sueldo básico <span class="hint">(S/)</span></label>
+            <input type="number" id="cts_sueldo" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Asignación familiar <span class="hint">(S/ 113 si corresponde)</span></label>
+            <input type="number" id="cts_asig" placeholder="0.00" min="0" step="0.01" value="0">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Conceptos remunerativos fijos <span class="hint">(bonos fijos, etc.)</span></label>
+            <input type="number" id="cts_fijos" placeholder="0.00" min="0" step="0.01" value="0">
+          </div>
+          <div class="form-group">
+            <label>Última gratificación percibida <span class="hint">(S/)</span></label>
+            <input type="number" id="cts_gratif" placeholder="0.00" min="0" step="0.01" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Días de inasistencia injustificada <span class="hint">(descuento proporcional)</span></label>
+          <input type="number" id="cts_inasist" placeholder="0" min="0" step="1" value="0">
+        </div>
+        <hr class="form-separator">
+        <div class="form-seccion-titulo">Ingresos variables <span style="font-weight:400;color:var(--gris-claro)">(comisiones, destajo — ingresar si en ≥ 3 meses del semestre)</span></div>
+        <div class="row-3">
+          <div class="form-group"><label>Mes 1</label><input type="number" id="v1" value="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Mes 2</label><input type="number" id="v2" value="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Mes 3</label><input type="number" id="v3" value="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Mes 4</label><input type="number" id="v4" value="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Mes 5</label><input type="number" id="v5" value="0" min="0" step="0.01"></div>
+          <div class="form-group"><label>Mes 6</label><input type="number" id="v6" value="0" min="0" step="0.01"></div>
+        </div>
+        <button class="btn-calcular" onclick="calcCTS()">Calcular CTS</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+
+      // ── 2. GRATIFICACIÓN ──
+      'gratificacion': `
+        <h2 class="calc-titulo">🎁 Gratificación Legal / Trunca</h2>
+        <p class="calc-norma">Ley 27735 · DS 005-2002-TR</p>
+        <div class="form-group">
+          <label>Régimen laboral</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="reg_grat" id="grat_gen" value="general" checked>
+            <label class="chip-label" for="grat_gen">Régimen General</label>
+            <input type="radio" class="chip-radio" name="reg_grat" id="grat_peq" value="pequena">
+            <label class="chip-label" for="grat_peq">Pequeña empresa (½)</label>
+            <input type="radio" class="chip-radio" name="reg_grat" id="grat_micro" value="micro">
+            <label class="chip-label" for="grat_micro">Microempresa (No aplica)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Semestre</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="sem_grat" id="grat_jul" value="jul" checked>
+            <label class="chip-label" for="grat_jul">Fiestas Patrias (ene–jun)</label>
+            <input type="radio" class="chip-radio" name="sem_grat" id="grat_dic" value="dic">
+            <label class="chip-label" for="grat_dic">Navidad (jul–dic)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tipo de gratificación</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="tipo_grat" id="grat_comp" value="completa" checked>
+            <label class="chip-label" for="grat_comp">Completa (6 meses)</label>
+            <input type="radio" class="chip-radio" name="tipo_grat" id="grat_trunc" value="trunca">
+            <label class="chip-label" for="grat_trunc">Trunca al cese</label>
+          </div>
+        </div>
+        <div class="form-group" id="grupo_meses_grat" style="display:none">
+          <label>Meses completos trabajados en el semestre</label>
+          <select id="grat_meses">
+            <option value="1">1 mes</option>
+            <option value="2">2 meses</option>
+            <option value="3">3 meses</option>
+            <option value="4">4 meses</option>
+            <option value="5">5 meses</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Remuneración mensual computable <span class="hint">(sueldo + asig. familiar + conceptos fijos)</span></label>
+          <input type="number" id="grat_rem" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <button class="btn-calcular" onclick="calcGratificacion()">Calcular gratificación</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+        <script>
+          document.querySelectorAll('input[name="tipo_grat"]').forEach(r=>{
+            r.addEventListener('change',function(){
+              document.getElementById('grupo_meses_grat').style.display=this.value==='trunca'?'block':'none';
+            });
+          });
+        <\/script>
+      `,
+
+      // ── 3. ASIGNACIÓN FAMILIAR ──
+      'asignacion': `
+        <h2 class="calc-titulo">👨‍👩‍👧 Asignación Familiar</h2>
+        <p class="calc-norma">Ley 25129 · DS 035-90-TR</p>
+        <div class="form-group">
+          <label>¿El trabajador tiene hijos menores de 18 años (o hasta 24 si estudian)?</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="tiene_hijos" id="hijos_si" value="si" checked>
+            <label class="chip-label" for="hijos_si">Sí</label>
+            <input type="radio" class="chip-radio" name="tiene_hijos" id="hijos_no" value="no">
+            <label class="chip-label" for="hijos_no">No</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>¿El sueldo se regula por negociación colectiva?</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="negoc_col" id="nc_no" value="no" checked>
+            <label class="chip-label" for="nc_no">No</label>
+            <input type="radio" class="chip-radio" name="negoc_col" id="nc_si" value="si">
+            <label class="chip-label" for="nc_si">Sí</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sueldo mensual bruto <span class="hint">(S/)</span></label>
+          <input type="number" id="af_sueldo" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Meses a calcular <span class="hint">(para deuda acumulada)</span></label>
+          <input type="number" id="af_meses" value="1" min="1" step="1">
+        </div>
+        <button class="btn-calcular" onclick="calcAsignacion()">Verificar asignación</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+
+      // ── 4. UTILIDADES ──
+      'utilidades': `
+        <h2 class="calc-titulo">📈 Participación en Utilidades</h2>
+        <p class="calc-norma">DL 892 · DS 009-98-TR</p>
+        <div class="form-group">
+          <label>Sector de la empresa</label>
+          <select id="util_sector">
+            <option value="10">Pesquera / Telecomunicaciones / Industrial (10%)</option>
+            <option value="8">Comercio al por mayor y menor / Restaurantes (8%)</option>
+            <option value="5" selected>Otras actividades (5%)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Régimen laboral</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="reg_util" id="util_gen" value="general" checked>
+            <label class="chip-label" for="util_gen">Régimen General</label>
+            <input type="radio" class="chip-radio" name="reg_util" id="util_peq" value="pequena">
+            <label class="chip-label" for="util_peq">Pequeña empresa</label>
+            <input type="radio" class="chip-radio" name="reg_util" id="util_micro" value="micro">
+            <label class="chip-label" for="util_micro">Microempresa (No aplica)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Renta neta imponible de la empresa <span class="hint">(antes de impuestos, del ejercicio)</span></label>
+          <input type="number" id="util_renta" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <hr class="form-separator">
+        <div class="form-seccion-titulo">Datos del trabajador</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Días trabajados por el trabajador</label>
+            <input type="number" id="util_dias_trab" placeholder="0" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label>Total días laborados por TODOS los trabajadores</label>
+            <input type="number" id="util_dias_total" placeholder="0" min="0" step="1">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Remuneración anual del trabajador <span class="hint">(S/)</span></label>
+            <input type="number" id="util_rem_trab" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Total remuneraciones anuales de TODOS <span class="hint">(S/)</span></label>
+            <input type="number" id="util_rem_total" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <button class="btn-calcular" onclick="calcUtilidades()">Calcular utilidades</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+
+      // ── 5. VACACIONES TRUNCAS ──
+      'vac-truncas': `
+        <h2 class="calc-titulo">✂️ Vacaciones Truncas</h2>
+        <p class="calc-norma">Art. 22 DL 713 · DS 012-92-TR</p>
+        <div class="form-group">
+          <label>Régimen laboral</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="reg_vac" id="vac_gen" value="general" checked>
+            <label class="chip-label" for="vac_gen">Régimen General (30 días)</label>
+            <input type="radio" class="chip-radio" name="reg_vac" id="vac_mype" value="mype">
+            <label class="chip-label" for="vac_mype">MYPE (15 días)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Remuneración mensual computable <span class="hint">(S/)</span></label>
+          <input type="number" id="vt_rem" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Meses completos del año laboral acumulados</label>
+            <input type="number" id="vt_meses" placeholder="0" min="1" max="11" step="1">
+          </div>
+          <div class="form-group">
+            <label>Días adicionales <span class="hint">(del mes incompleto)</span></label>
+            <input type="number" id="vt_dias" placeholder="0" min="0" max="29" step="1" value="0">
+          </div>
+        </div>
+        <button class="btn-calcular" onclick="calcVacTruncas()">Calcular vacaciones truncas</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+
+      // ── 6. VACACIONES NO GOZADAS ──
+      'vac-nogozadas': `
+        <h2 class="calc-titulo">📅 Vacaciones No Gozadas</h2>
+        <p class="calc-norma">Art. 23 DL 713 — Triple pago</p>
+        <div class="form-group">
+          <label>Régimen laboral</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="reg_vng" id="vng_gen" value="general" checked>
+            <label class="chip-label" for="vng_gen">Régimen General (30 días)</label>
+            <input type="radio" class="chip-radio" name="reg_vng" id="vng_mype" value="mype">
+            <label class="chip-label" for="vng_mype">MYPE (15 días)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Remuneración mensual computable <span class="hint">(S/)</span></label>
+          <input type="number" id="vng_rem" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Períodos vacacionales completos no gozados <span class="hint">(años)</span></label>
+          <input type="number" id="vng_periodos" placeholder="1" min="1" step="1" value="1">
+        </div>
+        <div class="alerta-box" style="margin-bottom:14px">
+          ℹ️ Art. 23 DL 713: el trabajador que no gozó el período vacacional percibe: (1) remuneración por el período, (2) remuneración como indemnización, y (3) la remuneración del trabajo durante el período vacacional. Aplica cuando el empleador no otorgó las vacaciones.
+        </div>
+        <button class="btn-calcular" onclick="calcVacNoGozadas()">Calcular</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+
+      // ── 7. HORAS EXTRAS ──
+      'horas-extras': `
+        <h2 class="calc-titulo">⏰ Horas Extras y Sobretiempo</h2>
+        <p class="calc-norma">DL 854 · DS 007-2002-TR</p>
+        <div class="form-group">
+          <label>Tipo de jornada</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="turno_he" id="he_diurno" value="diurno" checked>
+            <label class="chip-label" for="he_diurno">Diurno</label>
+            <input type="radio" class="chip-radio" name="turno_he" id="he_nocturno" value="nocturno">
+            <label class="chip-label" for="he_nocturno">Nocturno (10pm–6am)</label>
+            <input type="radio" class="chip-radio" name="turno_he" id="he_feriado" value="feriado">
+            <label class="chip-label" for="he_feriado">Feriado / Descanso</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sueldo mensual bruto <span class="hint">(S/)</span></label>
+          <input type="number" id="he_sueldo" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Horas extras (primeras 2) <span class="hint">(recargo 25%)</span></label>
+            <input type="number" id="he_h25" placeholder="0" min="0" step="0.5" value="0">
+          </div>
+          <div class="form-group">
+            <label>Horas extras (desde la 3ra) <span class="hint">(recargo 35%)</span></label>
+            <input type="number" id="he_h35" placeholder="0" min="0" step="0.5" value="0">
+          </div>
+        </div>
+        <div class="form-group" id="grupo_he_feriado" style="display:none">
+          <label>Horas trabajadas en feriado <span class="hint">(recargo 100% sin descanso compensatorio)</span></label>
+          <input type="number" id="he_hferiado" placeholder="0" min="0" step="0.5" value="0">
+        </div>
+        <button class="btn-calcular" onclick="calcHorasExtras()">Calcular horas extras</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+        <script>
+          document.querySelectorAll('input[name="turno_he"]').forEach(r=>{
+            r.addEventListener('change',function(){
+              document.getElementById('grupo_he_feriado').style.display=this.value==='feriado'?'block':'none';
+            });
+          });
+        <\/script>
+      `,
+
+      // ── 8. INDEMNIZACIÓN ──
+      'indemnizacion': `
+        <h2 class="calc-titulo">🔨 Indemnización por Despido Arbitrario</h2>
+        <p class="calc-norma">Art. 38 DS 003-97-TR (TUO DL 728)</p>
+        <div class="form-group">
+          <label>Tipo de contrato</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="tipo_cont" id="cont_indef" value="indefinido" checked>
+            <label class="chip-label" for="cont_indef">Indefinido (1.5 rem/año, tope 12)</label>
+            <input type="radio" class="chip-radio" name="tipo_cont" id="cont_fijo" value="fijo">
+            <label class="chip-label" for="cont_fijo">Plazo fijo (1 rem/año, mín 3, tope 12)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Remuneración mensual computable <span class="hint">(S/)</span></label>
+          <input type="number" id="ind_rem" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="row-3">
+          <div class="form-group">
+            <label>Años completos</label>
+            <input type="number" id="ind_anios" placeholder="0" min="0" step="1" value="0">
+          </div>
+          <div class="form-group">
+            <label>Meses adicionales</label>
+            <input type="number" id="ind_meses" placeholder="0" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="form-group">
+            <label>Días adicionales</label>
+            <input type="number" id="ind_dias" placeholder="0" min="0" max="29" step="1" value="0">
+          </div>
+        </div>
+        <button class="btn-calcular" onclick="calcIndemnizacion()">Calcular indemnización</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+
+      // ── 9. LIQUIDACIÓN TOTAL ──
+      'liquidacion': `
+        <h2 class="calc-titulo">🧾 Liquidación Total al Cese</h2>
+        <p class="calc-norma">DL 728 · Ley 27735 · DL 713 · DS 001-97-TR</p>
+        <div class="form-group">
+          <label>Régimen laboral</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="reg_liq" id="liq_gen" value="general" checked>
+            <label class="chip-label" for="liq_gen">Régimen General</label>
+            <input type="radio" class="chip-radio" name="reg_liq" id="liq_peq" value="pequena">
+            <label class="chip-label" for="liq_peq">Pequeña empresa</label>
+            <input type="radio" class="chip-radio" name="reg_liq" id="liq_micro" value="micro">
+            <label class="chip-label" for="liq_micro">Microempresa</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Motivo del cese</label>
+          <div class="chips-grupo">
+            <input type="radio" class="chip-radio" name="motivo_cese" id="cese_despido" value="despido" checked>
+            <label class="chip-label" for="cese_despido">Despido arbitrario</label>
+            <input type="radio" class="chip-radio" name="motivo_cese" id="cese_renuncia" value="renuncia">
+            <label class="chip-label" for="cese_renuncia">Renuncia / Mutuo acuerdo</label>
+            <input type="radio" class="chip-radio" name="motivo_cese" id="cese_vencimiento" value="vencimiento">
+            <label class="chip-label" for="cese_vencimiento">Vencimiento de contrato</label>
+          </div>
+        </div>
+        <hr class="form-separator">
+        <div class="form-seccion-titulo">Datos de la relación laboral</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Remuneración mensual computable <span class="hint">(S/)</span></label>
+            <input type="number" id="liq_rem" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Última gratificación percibida <span class="hint">(S/)</span></label>
+            <input type="number" id="liq_gratif" placeholder="0.00" min="0" step="0.01" value="0">
+          </div>
+        </div>
+        <hr class="form-separator">
+        <div class="form-seccion-titulo">Tiempo de servicios</div>
+        <div class="row-3">
+          <div class="form-group">
+            <label>Años completos</label>
+            <input type="number" id="liq_anios" placeholder="0" min="0" step="1" value="0">
+          </div>
+          <div class="form-group">
+            <label>Meses adicionales</label>
+            <input type="number" id="liq_meses_serv" placeholder="0" min="0" max="11" step="1" value="0">
+          </div>
+          <div class="form-group">
+            <label>Días adicionales</label>
+            <input type="number" id="liq_dias_serv" placeholder="0" min="0" max="29" step="1" value="0">
+          </div>
+        </div>
+        <hr class="form-separator">
+        <div class="form-seccion-titulo">Vacaciones y CTS</div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Días de vacaciones pendientes (truncas)</label>
+            <input type="number" id="liq_vac_dias" placeholder="0" min="0" step="1" value="0">
+          </div>
+          <div class="form-group">
+            <label>CTS ya depositada que NO corresponde retirar <span class="hint">(solo referencia)</span></label>
+            <input type="number" id="liq_cts_dep" placeholder="0.00" min="0" step="0.01" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Meses de CTS trunca del semestre en curso</label>
+          <input type="number" id="liq_cts_meses" placeholder="0" min="0" max="6" step="1" value="0">
+        </div>
+        <div class="form-group">
+          <label>Meses de gratificación trunca del semestre en curso</label>
+          <input type="number" id="liq_grat_meses" placeholder="0" min="0" max="5" step="1" value="0">
+        </div>
+        <button class="btn-calcular" onclick="calcLiquidacion()">Calcular liquidación total</button>
+        <div class="resultado-box" id="resultado-dinamico"></div>
+      `,
+    };
+    return modulos[id]||'<p>Módulo no encontrado.</p>';
+  }
+
+  // ═══════════════════════════════════════════
+  //  CÁLCULOS
+  // ═══════════════════════════════════════════
+
+  // ── 1. CTS ──
+  function calcCTS() {
+    const reg = checkedRadio('reg_cts')||'general';
+    const periodo = selVal('cts_periodo');
+    const sueldo = val('cts_sueldo');
+    const asig = val('cts_asig');
+    const fijos = val('cts_fijos');
+    const gratif = val('cts_gratif');
+    const inasist = val('cts_inasist');
+    if (!sueldo) { alert('Ingresa el sueldo básico.'); return; }
+
+    // Variables (solo si ≥3 meses con valor)
+    const vars = [val('v1'),val('v2'),val('v3'),val('v4'),val('v5'),val('v6')];
+    const mesesConVar = vars.filter(x=>x>0).length;
+    const promedioVar = mesesConVar>=3 ? vars.reduce((a,b)=>a+b,0)/6 : 0;
+
+    // Tiempo computable
+    let mesesComp = 6, diasExtra = 0;
+    const ingresoStr = document.getElementById('cts_ingreso').value;
+    const ceseStr = document.getElementById('cts_cese').value;
+
+    if (periodo === 'trunca' && ingresoStr && ceseStr) {
+      const ingreso = new Date(ingresoStr);
+      const cese = new Date(ceseStr);
+      const diffDias = Math.max(0, Math.floor((cese - ingreso) / 86400000));
+      const totalDias = Math.min(diffDias, 180);
+      mesesComp = Math.floor(totalDias / 30);
+      diasExtra = totalDias % 30;
+    } else if (ingresoStr) {
+      // Semestre parcial por fecha de ingreso
+      const periodoIniMap = { 'may-oct': new Date('2024-11-01'), 'nov-abr': new Date('2025-05-01'), 'trunca': new Date('2025-05-01') };
+      const inicio = new Date(ingresoStr);
+      const periodoIni = periodoIniMap[periodo] || new Date('2025-05-01');
+      const desde = inicio > periodoIni ? inicio : periodoIni;
+      const periodoFinMap = { 'may-oct': new Date('2025-04-30'), 'nov-abr': new Date('2025-10-31'), 'trunca': new Date('2025-10-31') };
+      const fin = ceseStr ? new Date(ceseStr) : (periodoFinMap[periodo] || new Date('2025-10-31'));
+      const diffDias = Math.max(0, Math.floor((fin - desde) / 86400000));
+      const totalDias = Math.min(diffDias, 180);
+      mesesComp = Math.floor(totalDias / 30);
+      diasExtra = totalDias % 30;
+    }
+
+    // Para pequeña empresa: CTS = 15 rem diarias por año = (rem/360)*180 * (15/30) — mismo cálculo base, diferente tope
+    const remComp = sueldo + asig + fijos + (gratif/6) + promedioVar;
+    const remDiaria = remComp / 30;
+    const descuento = inasist > 0 ? remDiaria * (inasist/6) : 0;
+
+    let ctsMeses, ctsDias, totalCTS;
+    if (reg === 'pequena') {
+      // Pequeña empresa: 15 días por año → 15/360 por día
+      ctsMeses = (remComp / 24) * mesesComp;
+      ctsDias = (remComp / 720) * diasExtra;
+    } else {
+      ctsMeses = (remComp / 12) * mesesComp;
+      ctsDias = (remComp / 360) * diasExtra;
+    }
+    totalCTS = Math.max(0, ctsMeses + ctsDias - descuento);
+
+    const filas = [
+      ['Concepto','Valor'],
+      ['Remuneración computable',fmt(remComp)],
+      ['Meses computables',mesesComp+' meses'],
+      ['Días adicionales',diasExtra+' días'],
+      ['CTS por meses computables',fmt(ctsMeses)],
+      ['CTS por días adicionales',fmt(ctsDias)],
+      ['Descuento por inasistencias',fmt(descuento)],
+      ['TOTAL CTS',fmt(totalCTS)],
+    ];
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — CTS ${reg==='pequena'?'PEQUEÑA EMPRESA':periodo==='trunca'?'TRUNCA':'SEMESTRAL'}</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(totalCTS)}</div>
+        <div class="resultado-label">CTS a depositar${periodo==='trunca'?' al cese':''}</div>
+        <div class="detalle-lista">
+          <div class="detalle-item"><span class="dk">Remuneración computable</span><span class="dv">${fmt(remComp)}</span></div>
+          <div class="detalle-item"><span class="dk">Composición: sueldo</span><span class="dv">${fmt(sueldo)}</span></div>
+          ${asig>0?`<div class="detalle-item"><span class="dk">+ Asignación familiar</span><span class="dv">${fmt(asig)}</span></div>`:''}
+          ${fijos>0?`<div class="detalle-item"><span class="dk">+ Conceptos fijos</span><span class="dv">${fmt(fijos)}</span></div>`:''}
+          ${gratif>0?`<div class="detalle-item"><span class="dk">+ 1/6 de gratificación (${fmt(gratif)})</span><span class="dv">${fmt(gratif/6)}</span></div>`:''}
+          ${promedioVar>0?`<div class="detalle-item"><span class="dk">+ Promedio variables (${mesesConVar} meses)</span><span class="dv">${fmt(promedioVar)}</span></div>`:''}
+          <div class="detalle-item"><span class="dk">Meses computables</span><span class="dv">${mesesComp} meses + ${diasExtra} días</span></div>
+          <div class="detalle-item"><span class="dk">CTS por meses</span><span class="dv">${fmt(ctsMeses)}</span></div>
+          ${diasExtra>0?`<div class="detalle-item"><span class="dk">CTS por días adicionales</span><span class="dv">${fmt(ctsDias)}</span></div>`:''}
+          ${descuento>0?`<div class="detalle-item"><span class="dk">Descuento inasistencias (${inasist} días)</span><span class="dv negativo">− ${fmt(descuento)}</span></div>`:''}
+          <div class="detalle-item"><span class="dk">TOTAL CTS</span><span class="dv destaca">${fmt(totalCTS)}</span></div>
+        </div>
+        ${reg==='pequena'?`<div class="alerta-box" style="margin-top:12px">ℹ️ Pequeña empresa: 15 remuneraciones diarias por año, tope 90 remuneraciones diarias (DS 001-97-TR + Ley MYPE).</div>`:''}
+        ${promedioVar===0&&mesesConVar>0&&mesesConVar<3?`<div class="alerta-box" style="margin-top:12px">⚠️ Los ingresos variables no se incluyeron porque no alcanzaron 3 meses con valor en el semestre (Art. 9 TUO CTS). Se necesitan al menos 3 meses.</div>`:''}
+        <button class="btn-export" style="margin-top:12px;width:100%" onclick="exportarCSV(${JSON.stringify(filas)},'CTS_LaborApp')">📊 Exportar CSV</button>
+      </div>
+    `);
+  }
+
+  // ── 2. GRATIFICACIÓN ──
+  function calcGratificacion() {
+    const reg = checkedRadio('reg_grat')||'general';
+    const tipo = checkedRadio('tipo_grat')||'completa';
+    const rem = val('grat_rem');
+    if (!rem) { alert('Ingresa la remuneración computable.'); return; }
+    if (reg==='micro') {
+      mostrarResultado(`<div class="resultado-header">RESULTADO — GRATIFICACIÓN</div><div class="resultado-cuerpo"><div class="alerta-box roja">🚫 Los trabajadores de microempresa no tienen derecho a gratificaciones legales (Ley 28015 y modificatorias).</div></div>`);
+      return;
+    }
+
+    const factor = reg==='pequena' ? 0.5 : 1.0; // pequeña: media rem
+    let mesesComp = tipo==='completa' ? 6 : val('grat_meses');
+    let gratBase, gratTrunc, bonifExt, total;
+
+    if (tipo==='completa') {
+      gratBase = rem * factor;
+    } else {
+      gratBase = (rem * factor / 6) * mesesComp;
+    }
+    bonifExt = gratBase * 0.09; // 9% bonif. extraordinaria (equivale a EsSalud que no se paga)
+    total = gratBase + bonifExt;
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — GRATIFICACIÓN ${tipo==='trunca'?'TRUNCA':'LEGAL'} ${reg==='pequena'?'(PEQUEÑA EMPRESA)':''}</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(total)}</div>
+        <div class="resultado-label">Gratificación total a pagar (incluye bonificación extraordinaria)</div>
+        <div class="detalle-lista">
+          <div class="detalle-item"><span class="dk">Remuneración mensual computable</span><span class="dv">${fmt(rem)}</span></div>
+          <div class="detalle-item"><span class="dk">Factor aplicable</span><span class="dv">${reg==='pequena'?'½ remuneración':'1 remuneración completa'}</span></div>
+          ${tipo==='trunca'?`<div class="detalle-item"><span class="dk">Meses completos en el semestre</span><span class="dv">${mesesComp} de 6</span></div>`:''}
+          <div class="detalle-item"><span class="dk">Gratificación base</span><span class="dv">${fmt(gratBase)}</span></div>
+          <div class="detalle-item"><span class="dk">Bonificación extraordinaria 9% <span style="font-weight:400;font-size:0.7rem">(Ley 29351 — inafecta a aportes)</span></span><span class="dv positivo">+ ${fmt(bonifExt)}</span></div>
+          <div class="detalle-item"><span class="dk">Total a percibir</span><span class="dv destaca">${fmt(total)}</span></div>
+        </div>
+        <div class="alerta-box verde" style="margin-top:12px">✅ La gratificación es inafecta a EsSalud, ONP y AFP (Ley 29351). La bonificación extraordinaria del 9% la paga el empleador separadamente y sí es renta de quinta categoría.</div>
+      </div>
+    `);
+  }
+
+  // ── 3. ASIGNACIÓN FAMILIAR ──
+  function calcAsignacion() {
+    const tieneHijos = checkedRadio('tiene_hijos')==='si';
+    const negocCol = checkedRadio('negoc_col')==='si';
+    const sueldo = val('af_sueldo');
+    const meses = val('af_meses')||1;
+
+    if (negocCol) {
+      mostrarResultado(`<div class="resultado-header">RESULTADO — ASIGNACIÓN FAMILIAR</div><div class="resultado-cuerpo"><div class="alerta-box roja">⚠️ Los trabajadores cuya remuneración se regula por negociación colectiva no tienen derecho a la asignación familiar de Ley 25129. Puede haber un beneficio equivalente en el convenio colectivo.</div></div>`);
+      return;
+    }
+    if (!tieneHijos) {
+      mostrarResultado(`<div class="resultado-header">RESULTADO — ASIGNACIÓN FAMILIAR</div><div class="resultado-cuerpo"><div class="alerta-box roja">❌ Sin hijos menores de edad que dependan del trabajador no corresponde la asignación familiar.</div></div>`);
+      return;
+    }
+
+    const mensual = ASIG_FAM;
+    const total = mensual * meses;
+    const pctSueldo = sueldo ? (mensual/sueldo)*100 : null;
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — ASIGNACIÓN FAMILIAR</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(mensual, 0)}</div>
+        <div class="resultado-label">por mes (10% de la RMV vigente = S/ 1,130)</div>
+        <div class="detalle-lista">
+          <div class="detalle-item"><span class="dk">RMV vigente (DS 006-2024-TR)</span><span class="dv">S/ ${RMV.toLocaleString('es-PE')}</span></div>
+          <div class="detalle-item"><span class="dk">Asignación familiar (10% RMV)</span><span class="dv destaca">S/ ${mensual}</span></div>
+          ${sueldo?`<div class="detalle-item"><span class="dk">Representa sobre el sueldo base</span><span class="dv">${fmtN(pctSueldo,2)}% del sueldo</span></div>`:''}
+          <div class="detalle-item"><span class="dk">Meses calculados</span><span class="dv">${meses} mes(es)</span></div>
+          <div class="detalle-item"><span class="dk">Total acumulado</span><span class="dv destaca">${fmt(total,0)}</span></div>
+        </div>
+        <div class="alerta-box" style="margin-top:12px">📋 Monto fijo sin importar el número de hijos. Si ambos padres trabajan en el régimen privado, cada uno puede recibirla de forma independiente. Aplica hasta los 24 años si el hijo cursa educación superior.</div>
+      </div>
+    `);
+  }
+
+  // ── 4. UTILIDADES ──
+  function calcUtilidades() {
+    const reg = checkedRadio('reg_util')||'general';
+    if (reg==='micro') {
+      mostrarResultado(`<div class="resultado-header">RESULTADO — UTILIDADES</div><div class="resultado-cuerpo"><div class="alerta-box roja">🚫 Los trabajadores de microempresa no participan en utilidades (DL 892 no les aplica).</div></div>`);
+      return;
+    }
+    const pct = val('util_sector')/100;
+    const renta = val('util_renta');
+    const diasTrab = val('util_dias_trab');
+    const diasTotal = val('util_dias_total');
+    const remTrab = val('util_rem_trab');
+    const remTotal = val('util_rem_total');
+    if (!renta||!diasTotal||!remTotal) { alert('Completa todos los campos.'); return; }
+
+    const pool = renta * pct;
+    const pool50dias = pool * 0.50; // 50% según días trabajados
+    const pool50rem = pool * 0.50;  // 50% según remuneraciones
+
+    const partDias = diasTotal>0 ? (diasTrab/diasTotal)*pool50dias : 0;
+    const partRem  = remTotal>0  ? (remTrab/remTotal)*pool50rem   : 0;
+    const total = partDias + partRem;
+
+    // Tope: 18 remuneraciones mensuales (régimen general) — aplicar si corresponde
+    const remMensual = remTrab/12;
+    const tope = remMensual * 18;
+    const totalFinal = Math.min(total, tope);
+    const topeAplicado = total > tope;
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — PARTICIPACIÓN EN UTILIDADES</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(totalFinal)}</div>
+        <div class="resultado-label">Utilidades a percibir por el trabajador${topeAplicado?' (tope aplicado)':''}</div>
+        <div class="detalle-lista">
+          <div class="detalle-item"><span class="dk">Renta neta imponible de la empresa</span><span class="dv">${fmt(renta)}</span></div>
+          <div class="detalle-item"><span class="dk">Porcentaje del sector</span><span class="dv">${fmtN(pct*100,0)}%</span></div>
+          <div class="detalle-item"><span class="dk">Pool total de utilidades</span><span class="dv">${fmt(pool)}</span></div>
+          <div class="detalle-item"><span class="dk">50% por días trabajados (pool: ${fmt(pool50dias)})</span><span class="dv">${fmtN(diasTrab)} ÷ ${fmtN(diasTotal)} = ${fmt(partDias)}</span></div>
+          <div class="detalle-item"><span class="dk">50% por remuneraciones (pool: ${fmt(pool50rem)})</span><span class="dv">${fmt(remTrab)} ÷ ${fmt(remTotal)} = ${fmt(partRem)}</span></div>
+          <div class="detalle-item"><span class="dk">Subtotal calculado</span><span class="dv">${fmt(total)}</span></div>
+          <div class="detalle-item"><span class="dk">Tope legal (18 remuneraciones mensuales)</span><span class="dv">${fmt(tope)}</span></div>
+          <div class="detalle-item"><span class="dk">Total a percibir</span><span class="dv destaca">${fmt(totalFinal)}</span></div>
+        </div>
+        ${topeAplicado?`<div class="alerta-box" style="margin-top:12px">⚠️ Se aplicó el tope de 18 remuneraciones mensuales. El exceso (${fmt(total-tope)}) pasa al Fondo Nacional de Capacitación Laboral.</div>`:''}
+        <div class="alerta-box" style="margin-top:12px">📋 Plazo de pago: dentro de los 30 días de vencido el plazo para declarar la renta anual. Trabajadores que cesaron antes de la distribución tienen derecho proporcional (Cas. 3784-97-Lima).</div>
+      </div>
+    `);
+  }
+
+  // ── 5. VACACIONES TRUNCAS ──
+  function calcVacTruncas() {
+    const reg = checkedRadio('reg_vac')||'general';
+    const rem = val('vt_rem');
+    const meses = val('vt_meses');
+    const dias = val('vt_dias')||0;
+    if (!rem||!meses) { alert('Ingresa la remuneración y los meses acumulados.'); return; }
+
+    const diasVac = reg==='mype' ? 15 : 30;
+    const remDiaria = rem / 30;
+    // Vacaciones truncas: 1 dozavo (de 30 días vacacionales) por mes completo
+    const diasGenerados = (diasVac/12) * meses + (diasVac/360) * dias;
+    const total = remDiaria * diasGenerados;
+    const pctAnio = (meses/12)*100;
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — VACACIONES TRUNCAS</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(total)}</div>
+        <div class="resultado-label">Vacaciones truncas al cese</div>
+        <div style="margin:12px 0 4px;font-size:0.72rem;font-weight:600;color:var(--gris-texto)">Avance del año laboral</div>
+        ${barra(pctAnio)}
+        <div class="detalle-lista" style="margin-top:10px">
+          <div class="detalle-item"><span class="dk">Régimen</span><span class="dv">${reg==='mype'?'MYPE (15 días/año)':'General (30 días/año)'}</span></div>
+          <div class="detalle-item"><span class="dk">Remuneración mensual computable</span><span class="dv">${fmt(rem)}</span></div>
+          <div class="detalle-item"><span class="dk">Remuneración diaria</span><span class="dv">${fmt(remDiaria)}/día</span></div>
+          <div class="detalle-item"><span class="dk">Tiempo acumulado</span><span class="dv">${meses} mes(es) y ${dias} día(s)</span></div>
+          <div class="detalle-item"><span class="dk">Días vacacionales generados</span><span class="dv">${fmtN(diasGenerados,2)} días</span></div>
+          <div class="detalle-item"><span class="dk">Total vacaciones truncas</span><span class="dv destaca">${fmt(total)}</span></div>
+        </div>
+        <div class="alerta-box" style="margin-top:12px">ℹ️ Para generar derecho a vacaciones truncas se requiere haber acumulado al menos un mes completo de servicios (Art. 22 DL 713).</div>
+      </div>
+    `);
+  }
+
+  // ── 6. VACACIONES NO GOZADAS ──
+  function calcVacNoGozadas() {
+    const reg = checkedRadio('reg_vng')||'general';
+    const rem = val('vng_rem');
+    const periodos = val('vng_periodos')||1;
+    if (!rem) { alert('Ingresa la remuneración mensual.'); return; }
+
+    const diasVac = reg==='mype' ? 15 : 30;
+    // Triple pago: remuneración vacacional + indemnización equivalente + rem. por trabajo en vacaciones
+    const remVacacional = rem * (diasVac/30) * periodos;
+    const indemnizacion = rem * (diasVac/30) * periodos; // igual monto
+    const remTrabajada  = rem * (diasVac/30) * periodos; // la que ya le pagaron, referencia
+    const aPagar = remVacacional + indemnizacion; // lo que el empleador debe pagar ADICIONALMENTE
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — VACACIONES NO GOZADAS</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(aPagar)}</div>
+        <div class="resultado-label">Monto adicional que debe pagar el empleador (doble remuneración vacacional)</div>
+        <div class="detalle-lista">
+          <div class="detalle-item"><span class="dk">Régimen</span><span class="dv">${reg==='mype'?'MYPE (15 días/año)':'General (30 días/año)'}</span></div>
+          <div class="detalle-item"><span class="dk">Remuneración mensual computable</span><span class="dv">${fmt(rem)}</span></div>
+          <div class="detalle-item"><span class="dk">Períodos vacacionales no gozados</span><span class="dv">${periodos} período(s)</span></div>
+        </div>
+        <table class="tabla-resultado" style="margin-top:12px">
+          <thead><tr><th>Concepto</th><th>Base legal</th><th>Monto</th></tr></thead>
+          <tbody>
+            <tr><td>① Remuneración vacacional</td><td>Art. 23 DL 713</td><td class="resalta">${fmt(remVacacional)}</td></tr>
+            <tr><td>② Indemnización equivalente</td><td>Art. 23 DL 713</td><td class="resalta">${fmt(indemnizacion)}</td></tr>
+            <tr><td>③ Rem. por trabajo en período vacacional</td><td>(ya cobrada en planilla)</td><td style="color:var(--gris-claro)">${fmt(remTrabajada)} (ref.)</td></tr>
+            <tr><td><strong>Total adicional a pagar (① + ②)</strong></td><td></td><td class="resalta">${fmt(aPagar)}</td></tr>
+          </tbody>
+        </table>
+        <div class="alerta-box roja" style="margin-top:12px">⚠️ La obligación de ① y ② corresponde al empleador que no otorgó las vacaciones oportunamente. El plazo de prescripción es 4 años desde el cese (Art. 44 NLPT).</div>
+      </div>
+    `);
+  }
+
+  // ── 7. HORAS EXTRAS ──
+  function calcHorasExtras() {
+    const turno = checkedRadio('turno_he')||'diurno';
+    const sueldo = val('he_sueldo');
+    const h25 = val('he_h25');
+    const h35 = val('he_h35');
+    const hFer = val('he_hferiado');
+    if (!sueldo) { alert('Ingresa el sueldo mensual.'); return; }
+
+    // Valor hora ordinaria = sueldo / 30 / 8 = sueldo / 240
+    let valorHoraBase = sueldo / 240;
+
+    // Turno nocturno: piso mínimo nocturno S/ 1,525.50 → hora base nocturna
+    const sueldoNocturnoMin = RMV * 1.35; // S/ 1,525.50
+    if (turno === 'nocturno' && sueldo < sueldoNocturnoMin) {
+      valorHoraBase = sueldoNocturnoMin / 240;
+    }
+
+    const pagoH25 = valorHoraBase * 1.25 * h25;
+    const pagoH35 = valorHoraBase * 1.35 * h35;
+    const pagoFer = turno==='feriado' ? valorHoraBase * 2.00 * hFer : 0;
+    const totalHE  = pagoH25 + pagoH35 + pagoFer;
+    const totalHoras = h25 + h35 + (turno==='feriado'?hFer:0);
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — HORAS EXTRAS</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(totalHE)}</div>
+        <div class="resultado-label">Total sobretiempo a pagar</div>
+        <div class="detalle-lista">
+          <div class="detalle-item"><span class="dk">Sueldo mensual</span><span class="dv">${fmt(sueldo)}</span></div>
+          <div class="detalle-item"><span class="dk">Valor hora ordinaria (sueldo ÷ 240)</span><span class="dv">${fmt(sueldo/240)}/hora</span></div>
+          ${turno==='nocturno'&&sueldo<sueldoNocturnoMin?`<div class="detalle-item"><span class="dk">Ajuste nocturno — piso S/ 1,525.50</span><span class="dv">${fmt(valorHoraBase)}/hora base</span></div>`:''}
+        </div>
+        <table class="tabla-resultado" style="margin-top:12px">
+          <thead><tr><th>Tipo</th><th>Recargo</th><span></span><th>Horas</th><th>Valor hora</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            ${h25>0?`<tr><td>Primeras 2h extras</td><td>25%</td><td>${fmtN(h25,1)}h</td><td>${fmt(valorHoraBase*1.25)}</td><td class="resalta">${fmt(pagoH25)}</td></tr>`:''}
+            ${h35>0?`<tr><td>Desde 3ra hora extra</td><td>35%</td><td>${fmtN(h35,1)}h</td><td>${fmt(valorHoraBase*1.35)}</td><td class="resalta">${fmt(pagoH35)}</td></tr>`:''}
+            ${turno==='feriado'&&hFer>0?`<tr><td>Feriado sin compensatorio</td><td>100%</td><td>${fmtN(hFer,1)}h</td><td>${fmt(valorHoraBase*2.00)}</td><td class="resalta">${fmt(pagoFer)}</td></tr>`:''}
+            <tr><td><strong>Total horas extras</strong></td><td></td><td><strong>${fmtN(totalHoras,1)}h</strong></td><td></td><td class="resalta"><strong>${fmt(totalHE)}</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="alerta-box" style="margin-top:12px">
+          ℹ️ Las horas extras son voluntarias — no se puede obligar al trabajador a realizarlas (Art. 9 DL 854). El empleador debe registrarlas en el control de asistencia y conservarlo por 5 años.<br>
+          ${turno==='nocturno'?'Jornada nocturna: 10pm–6am. Piso mínimo: S/ '+sueldoNocturnoMin.toFixed(2)+' (RMV × 1.35).':''}
+        </div>
+      </div>
+    `);
+  }
+
+  // ── 8. INDEMNIZACIÓN ──
+  function calcIndemnizacion() {
+    const tipo = checkedRadio('tipo_cont')||'indefinido';
+    const rem = val('ind_rem');
+    const anios = val('ind_anios');
+    const meses = val('ind_meses');
+    const dias = val('ind_dias');
+    if (!rem) { alert('Ingresa la remuneración mensual.'); return; }
+
+    const factor = tipo==='indefinido' ? 1.5 : 1.0;
+    const topeRems = 12;
+    const minRems = tipo==='fijo' ? 3 : 0;
+
+    // Cálculo por fracciones
+    const porAnio = rem * factor;
+    const porMes  = (rem * factor) / 12;
+    const porDia  = (rem * factor) / 360;
+
+    let totalSinTope = (porAnio * anios) + (porMes * meses) + (porDia * dias);
+    if (tipo==='fijo') totalSinTope = Math.max(totalSinTope, rem*minRems);
+    const total = Math.min(totalSinTope, rem*topeRems);
+    const topeAplicado = totalSinTope > rem*topeRems;
+    const minimoAplicado = tipo==='fijo' && totalSinTope<rem*3 && totalSinTope>0;
+
+    const tiempoTotal = anios + (meses/12) + (dias/360);
+    const pctTope = (total / (rem*topeRems)) * 100;
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — INDEMNIZACIÓN POR DESPIDO ARBITRARIO</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(total)}</div>
+        <div class="resultado-label">Indemnización total — contrato ${tipo==='indefinido'?'indefinido':'a plazo fijo'}</div>
+        <div style="margin:12px 0 4px;font-size:0.72rem;font-weight:600;color:var(--gris-texto)">Posición respecto al tope máximo (${topeRems} remuneraciones = ${fmt(rem*topeRems)})</div>
+        ${barra(pctTope)}
+        <div class="detalle-lista" style="margin-top:10px">
+          <div class="detalle-item"><span class="dk">Remuneración mensual computable</span><span class="dv">${fmt(rem)}</span></div>
+          <div class="detalle-item"><span class="dk">Factor por año</span><span class="dv">${factor} remuneración(es)/año</span></div>
+          <div class="detalle-item"><span class="dk">Tiempo de servicios</span><span class="dv">${anios} año(s), ${meses} mes(es), ${dias} día(s)</span></div>
+          ${anios>0?`<div class="detalle-item"><span class="dk">Por ${anios} año(s) completo(s)</span><span class="dv">${fmt(porAnio*anios)}</span></div>`:''}
+          ${meses>0?`<div class="detalle-item"><span class="dk">Por ${meses} mes(es) adicional(es)</span><span class="dv">${fmt(porMes*meses)}</span></div>`:''}
+          ${dias>0?`<div class="detalle-item"><span class="dk">Por ${dias} día(s) adicional(es)</span><span class="dv">${fmt(porDia*dias)}</span></div>`:''}
+          <div class="detalle-item"><span class="dk">Subtotal calculado</span><span class="dv">${fmt(totalSinTope)}</span></div>
+          ${minimoAplicado?`<div class="detalle-item"><span class="dk">Mínimo legal aplicado (3 rem.)</span><span class="dv positivo">${fmt(rem*3)}</span></div>`:''}
+          ${topeAplicado?`<div class="detalle-item"><span class="dk">Tope máximo aplicado (12 rem.)</span><span class="dv negativo">${fmt(rem*topeRems)}</span></div>`:''}
+          <div class="detalle-item"><span class="dk">Indemnización total</span><span class="dv destaca">${fmt(total)}</span></div>
+          <div class="detalle-item"><span class="dk">Equivalente en remuneraciones</span><span class="dv">${fmtN(total/rem,2)} remuneraciones</span></div>
+        </div>
+        ${topeAplicado?`<div class="alerta-box" style="margin-top:12px">⚠️ Se aplicó el tope legal de 12 remuneraciones (Art. 38 DS 003-97-TR). El cálculo sin tope sería ${fmt(totalSinTope)}.</div>`:''}
+      </div>
+    `);
+  }
+
+  // ── 9. LIQUIDACIÓN TOTAL ──
+  function calcLiquidacion() {
+    const reg = checkedRadio('reg_liq')||'general';
+    const motivo = checkedRadio('motivo_cese')||'despido';
+    const rem = val('liq_rem');
+    const gratif = val('liq_gratif')||0;
+    const anios = val('liq_anios');
+    const mesesServ = val('liq_meses_serv');
+    const diasServ = val('liq_dias_serv');
+    const vacDias = val('liq_vac_dias');
+    const ctsMesesTrunc = val('liq_cts_meses');
+    const gratMeses = val('liq_grat_meses');
+    if (!rem) { alert('Ingresa la remuneración mensual.'); return; }
+
+    // 1. CTS trunca
+    const remCompCTS = rem + (gratif/6);
+    let ctsTrunc = 0;
+    if (reg === 'pequena') {
+      ctsTrunc = (remCompCTS/24) * ctsMesesTrunc;
+    } else if (reg !== 'micro') {
+      ctsTrunc = (remCompCTS/12) * ctsMesesTrunc;
+    }
+
+    // 2. Vacaciones truncas
+    const diasVac = (reg==='mype'||reg==='micro') ? 15 : 30;
+    const vacTrunc = (rem/30) * vacDias;
+
+    // 3. Gratificación trunca
+    const factorGrat = reg==='pequena' ? 0.5 : (reg==='micro' ? 0 : 1.0);
+    const gratTrunc = factorGrat > 0 ? (rem*factorGrat/6)*gratMeses : 0;
+    const bonifGrat = gratTrunc * 0.09;
+
+    // 4. Indemnización (solo si despido arbitrario)
+    let indem = 0;
+    if (motivo === 'despido' && reg !== 'micro') {
+      const factor = 1.5;
+      const porAnio = rem * factor;
+      const porMes  = (rem * factor) / 12;
+      const porDia  = (rem * factor) / 360;
+      const subtotal = (porAnio*anios) + (porMes*mesesServ) + (porDia*diasServ);
+      indem = Math.min(subtotal, rem*12);
+    }
+
+    const subtotalBeneficios = ctsTrunc + vacTrunc + gratTrunc + bonifGrat;
+    const total = subtotalBeneficios + indem;
+
+    mostrarResultado(`
+      <div class="resultado-header">RESULTADO — LIQUIDACIÓN TOTAL AL CESE</div>
+      <div class="resultado-cuerpo">
+        <div class="resultado-principal">${fmt(total)}</div>
+        <div class="resultado-label">Total de beneficios sociales + indemnización al cese</div>
+        <table class="tabla-resultado" style="margin-top:12px">
+          <thead><tr><th>Concepto</th><th>Base legal</th><th>Monto</th></tr></thead>
+          <tbody>
+            ${reg!=='micro'?`<tr><td>CTS trunca (${ctsMesesTrunc} mes${ctsMesesTrunc!==1?'es':''})</td><td>DS 001-97-TR</td><td class="${ctsTrunc>0?'resalta':''}">${fmt(ctsTrunc)}</td></tr>`:'<tr><td>CTS trunca</td><td>Microempresa: no aplica</td><td>—</td></tr>'}
+            <tr><td>Vacaciones truncas (${vacDias} días)</td><td>Art. 22 DL 713</td><td class="${vacTrunc>0?'resalta':''}">${fmt(vacTrunc)}</td></tr>
+            ${factorGrat>0?`<tr><td>Gratificación trunca (${gratMeses} mes${gratMeses!==1?'es':''})</td><td>Ley 27735</td><td class="${gratTrunc>0?'resalta':''}">${fmt(gratTrunc)}</td></tr>
+            <tr><td>Bonificación extraordinaria 9%</td><td>Ley 29351</td><td class="${bonifGrat>0?'pos':''}">${fmt(bonifGrat)}</td></tr>`:'<tr><td>Gratificaciones</td><td>Microempresa: no aplica</td><td>—</td></tr>'}
+            <tr style="font-weight:700"><td>Subtotal beneficios sociales</td><td></td><td class="resalta">${fmt(subtotalBeneficios)}</td></tr>
+            ${motivo==='despido'?`<tr><td>Indemnización por despido arbitrario</td><td>Art. 38 DS 003-97-TR</td><td class="${indem>0?'resalta':''}">${fmt(indem)}</td></tr>`:'<tr><td>Indemnización</td><td>No corresponde (${motivo})</td><td>—</td></tr>'}
+          </tbody>
+        </table>
+        <div class="total-block" style="margin-top:12px">
+          <div class="total-row"><span>Subtotal beneficios sociales</span><span>${fmt(subtotalBeneficios)}</span></div>
+          ${motivo==='despido'?`<div class="total-row"><span>Indemnización por despido</span><span>${fmt(indem)}</span></div>`:''}
+          <div class="total-row main"><span>TOTAL LIQUIDACIÓN</span><span>${fmt(total)}</span></div>
+        </div>
+        <div class="alerta-box" style="margin-top:12px">
+          📋 Plazo de pago: el empleador debe entregar la liquidación al momento del cese. La demora genera intereses a la tasa activa del BCRP (Art. 3 DS 001-97-TR).<br>
+          Plazo de prescripción para reclamar: <strong>4 años</strong> desde la fecha de cese (Art. 44 NLPT).<br>
+          ${reg==='micro'?'Microempresa: sin CTS, sin gratificaciones, 15 días de vacaciones.':''}
+          ${reg==='pequena'?'Pequeña empresa: CTS 15 días/año, gratificaciones ½ remuneración c/u.':''}
+        </div>
+        <button class="btn-export" style="margin-top:12px;width:100%" onclick="exportarLiquidacion()">📊 Exportar CSV</button>
+      </div>
+    `);
+    // Guardar para exportar
+    window._liq = { ctsTrunc, vacTrunc, gratTrunc, bonifGrat, indem, total };
+  }
+
+  function exportarLiquidacion() {
+    if (!window._liq) return;
+    const d = window._liq;
+    exportarCSV([
+      ['Concepto','Monto (S/)'],
+      ['CTS Trunca', d.ctsTrunc.toFixed(2)],
+      ['Vacaciones Truncas', d.vacTrunc.toFixed(2)],
+      ['Gratificación Trunca', d.gratTrunc.toFixed(2)],
+      ['Bonificación Extraordinaria 9%', d.bonifGrat.toFixed(2)],
+      ['Indemnización por Despido', d.indem.toFixed(2)],
+      ['TOTAL LIQUIDACIÓN', d.total.toFixed(2)],
+    ], 'Liquidacion_LaborApp');
+  }
+
+  // ═══════════════════════════════════════════
+  //  KONAMI + SW
+  // ═══════════════════════════════════════════
+  const konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let kIdx=0;
+  document.addEventListener('keydown',function(e){
+    if(e.key===konami[kIdx]){kIdx++;}else{kIdx=0;}
+    if(kIdx===konami.length){
+      kIdx=0;
+      document.getElementById('easter').style.display='block';
+      document.getElementById('easter').style.color='var(--dorado)';
+      setTimeout(()=>{document.getElementById('easter').style.display='none';},5000);
+    }
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+  }
+
+  (function(){
+    const params=new URLSearchParams(window.location.search);
+    const m=params.get('modulo');
+    if(m)abrirModulo(m);
+  })();
+</script>
+</body>
+</html>
